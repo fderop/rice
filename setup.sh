@@ -206,8 +206,8 @@ if [[ "$OS" == "macos" ]] && command -v brew >/dev/null 2>&1; then
     fi
 fi
 
-# Install Claude Code and Codex CLIs via npm (user-global, no sudo)
-echo "Installing Claude Code and Codex CLIs..."
+# Install or update Claude Code and Codex CLIs via npm (user-global, no sudo)
+echo "Checking Claude Code and Codex CLIs..."
 if command -v npm >/dev/null 2>&1; then
     NPM_PREFIX="$HOME/.npm-global"
     mkdir -p "$NPM_PREFIX"
@@ -221,17 +221,21 @@ if command -v npm >/dev/null 2>&1; then
     fi
 
     set +e
-    npm install -g @anthropic-ai/claude-code
-    if [ $? -ne 0 ]; then
-        echo "Claude Code install failed. Continuing..."
-    fi
-    npm install -g @openai/codex
-    if [ $? -ne 0 ]; then
-        echo "Codex install failed. Continuing..."
-    fi
+    for package in @anthropic-ai/claude-code @openai/codex; do
+        if npm list -g --depth=0 "$package" >/dev/null 2>&1; then
+            echo "Updating $package..."
+            npm update -g "$package"
+        else
+            echo "Installing $package..."
+            npm install -g "$package"
+        fi
+        if [ $? -ne 0 ]; then
+            echo "$package install or update failed. Continuing..."
+        fi
+    done
     set -e
 else
-    echo "npm not found — skipping Claude Code and Codex CLI install."
+    echo "npm not found — skipping Claude Code and Codex CLI install or update."
 fi
 
 # Install repo helper scripts onto PATH
