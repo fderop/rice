@@ -16,34 +16,36 @@ codexcalibur() {
 
 # `main`: switch this worktree to main and update all main_copy_n worktrees.
 main() {
-  if ! git switch main 2>/dev/null; then
-    local other
-    other=$(git worktree list --porcelain | awk '
-      /^worktree /{p=substr($0,10)}
-      /^branch refs\/heads\/main$/{print p}')
-    if [[ -z "$other" ]]; then
-      echo "main: could not switch to main (uncommitted changes?)." >&2
-      return 1
-    fi
-    local b
-    for b in main_copy_1 main_copy_2 main_copy_3; do
-      if git -C "$other" switch "$b" 2>/dev/null || git -C "$other" switch -c "$b" 2>/dev/null; then
-        echo "main: parked '$other' on '$b' to free up main." >&2
-        git switch main || return 1
-        break
+  local other b occupied copy_path
+  other=$(git worktree list --porcelain | awk '
+    /^worktree /{p=substr($0,10)}
+    /^branch refs\/heads\/main$/{print p}')
+  if [[ -n "$other" && "$other" != "$(git rev-parse --show-toplevel)" ]]; then
+    local -i n=1
+    while true; do
+      b="main_copy_$n"
+      occupied=$(git worktree list --porcelain | awk -v branch="$b" '
+        /^worktree /{p=substr($0,10)}
+        $0 == "branch refs/heads/" branch {print p}')
+      if [[ -n "$occupied" ]]; then
+        (( n += 1 ))
+        continue
       fi
+      if git show-ref --verify --quiet "refs/heads/$b"; then
+        git -C "$other" switch "$b" || return 1
+      else
+        git -C "$other" switch -c "$b" || return 1
+      fi
+      echo "main: parked '$other' on '$b' to free up main." >&2
+      break
     done
-    if [[ "$(git branch --show-current)" != main ]]; then
-      echo "main: could not park '$other' on a main_copy_n branch." >&2
-      return 1
-    fi
   fi
+  git switch main || return 1
 
   git pull --ff-only || return 1
 
-  local b copy_path
-  for b in main_copy_1 main_copy_2 main_copy_3; do
-    git show-ref --verify --quiet "refs/heads/$b" || continue
+  for b in ${(f)"$(git for-each-ref --format='%(refname:short)' 'refs/heads/main_copy_*')"}; do
+    [[ "$b" =~ '^main_copy_[0-9]+$' ]] || continue
     if ! git merge-base --is-ancestor "$b" main; then
       echo "main: $b has commits outside main; cannot fast-forward." >&2
       return 1
