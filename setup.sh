@@ -133,14 +133,12 @@ if [ "$CURRENT_LOGIN_SHELL" != "$ZSH_PATH" ]; then
     fi
 
     # Don't swallow chsh's stderr: when it fails, the message explains why.
-    if chsh -s "$ZSH_PATH" 2>/tmp/chsh.err || sudo chsh -s "$ZSH_PATH" "$USER" 2>/tmp/chsh.err; then
+    if chsh -s "$ZSH_PATH" || sudo chsh -s "$ZSH_PATH" "$USER"; then
         echo "Default shell changed to zsh. Log out and back in for this to take effect."
     else
-        echo "Could not change default shell automatically:"
-        sed 's/^/  /' /tmp/chsh.err
+        echo "Could not change default shell automatically."
         echo "  Run manually: sudo chsh -s $ZSH_PATH $USER"
     fi
-    rm -f /tmp/chsh.err
 fi
 
 # Configure git (skip if already configured)
