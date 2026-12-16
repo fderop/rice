@@ -35,6 +35,6 @@ This skill is a one-shot pipeline. Stay in the driver's seat across steps — do
 
 ## Notes
 
-- Per global CLAUDE.md: don't push to main, don't close Relay issues, stay on the feature branch after merge.
+- Per global CLAUDE.md: don't push to main, don't close Relay issues. After a squash merge, follow the worktree cleanup steps in `ship`.
 - If any step fails hard (e.g. `/new` aborts on dirty tree, `/ship` fails local checks), stop and report. Don't paper over failures to keep the pipeline running.
 - If the user invoked `/build` from a non-repo or a dirty tree, `/new` will catch it — don't pre-validate.

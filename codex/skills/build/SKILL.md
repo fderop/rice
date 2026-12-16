@@ -37,4 +37,4 @@ Report:
 - Checks run
 - Anything the user should manually verify
 
-Apply greedy squash merge under the user instructions. Follow repository rules for Relay closure.
+Apply greedy squash merge under the user instructions. After the merge, follow the worktree cleanup steps in `ship`. Follow repository rules for Relay closure.
