@@ -1,11 +1,13 @@
 ---
 name: ship
-description: Ship the current git branch by checking local status, running configured formatting and lint checks, committing intentional local changes when appropriate, pushing the branch, and opening or updating a ready-for-review GitHub pull request. Use when the user says ship, open a PR, create a PR, publish this branch, or push this work for review.
+description: Ship the current git branch by checking local status, running configured formatting and lint checks, committing intentional local changes when appropriate, pushing the branch, and opening or updating a ready-for-review GitHub pull request. Use when the user says ship, open a PR, create a PR, publish this branch, or push this work for review. Also use for greedy squash merge and CI supervision after merge.
 ---
 
 # Ship
 
 Ship the current branch as a ready-for-review PR. Never create a draft PR unless the user explicitly asks for a draft.
+
+For an existing PR merge request, go directly to **Greedy squash merge**.
 
 ## Preflight
 
@@ -64,30 +66,29 @@ URL with `?raw=1` so GitHub displays each image:
 
 Use descriptive alternative text. Do not use a local file path or a relative path in the PR body.
 
-Do not merge the PR unless the user explicitly approves. Do not close Relay issues unless the user explicitly approves.
+## Greedy squash merge
 
-## Local CI Before Squash Merge
+When the user requests a merge or implementation is complete, proceed without another approval request.
+Respect public repository restrictions, explicit holds, draft requests, and delegated review boundaries.
+For a supervised plan, only the supervisor merges.
 
-Run full CI locally only after the user explicitly requests a squash merge, before merging that PR.
-Do not run full CI for commits, pushes, PR creation, PR updates, or readiness reports.
-Keep normal local hooks and relevant checks enabled during development and shipping.
-Never manually dispatch or rerun GitHub CI. Run agent-requested CI locally only.
-Leave existing automatic GitHub workflows and schedules enabled. Authorized pushes and PR updates can trigger those existing workflows.
-Never restore deleted remote CI commands from another worktree.
-A squash merge request authorizes local CI only. Do not disable or change GitHub workflows or schedules without an explicit request.
+1. Complete review, normal hooks, focused checks, and required GitHub gates. Never bypass branch protection.
+2. Check the base branch and reviewed head SHA. If the head changed, review the new head.
+3. Run `gh pr merge <pr-url> --squash --match-head-commit <reviewed-sha>` without a full local CI wait.
+4. Check `gh pr view <pr-url> --json state,mergeCommit`. Only after GitHub reports MERGED, use `mergeCommit.oid` for CI.
+5. Start a background subagent that can continue after the parent returns. Give it the instructions below, repository, PR URL, base, merge SHA and failure notification channel.
+6. Record the handoff and follow repository rules for Relay and cleanup. Preserve the separate CI checkout.
+7. Return the PR link immediately. Leave CI pending. Do not poll the agent or relay success notices.
 
-For `glass-bio/glass_bio` and its worktrees, use this merge procedure:
+### Background CI subagent
 
-1. Use a clean, committed checkout of the current PR head. Record its SHA.
-2. Run all checks from `.github/workflows/ci.yml` locally, including referenced actions, with the required dependencies and services.
-3. Wait for long jobs in one process. Record each command and its result for the checked SHA.
-4. Require every expected check to pass. Missing, skipped, pending, or failed checks do not pass. If local CI cannot complete, report the blocker and leave the PR unmerged.
-5. Immediately before merging, confirm that the PR head still matches the checked SHA. If the head changed, run local CI for the new head.
-6. Merge with `gh pr merge --squash --match-head-commit <checked-sha>`.
-
-Include the local CI result and checked SHA in the merge completion response.
-No remote CI run link is required. Passing local CI does not grant permission to merge.
-
-## Reporting
-
-Return the PR URL, branch name, checks run, and any checks that could not be run.
+- Use an isolated clean worktree at the supplied merge SHA. Fetch that commit and check HEAD before the run.
+- Run the full repository suite locally once per merge. For Glass Bio, run `just ci`.
+- Never dispatch or rerun remote CI. Leave GitHub workflows and schedules unchanged.
+- Wait in one process. Save the command, SHA, log and exit status outside Git.
+- After the run, remove only your disposable worktree after checking for user files and unsaved work.
+- On success, exit silently. Send no updates or success message.
+- On failure, signal the parent once with the PR, SHA, failed check, and log path. Include launch failures and interrupted runs.
+- For a fix, follow repository tracking rules and use a fresh branch from the latest base. Open a separate ready-for-review PR.
+- Link the original PR and failure. Keep the original merge intact. Respect public publication limits.
+- Apply greedy squash merge to the reviewed fix. If the same failure persists, investigate the cause before another fix.
