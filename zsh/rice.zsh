@@ -1,6 +1,7 @@
 export PATH="$HOME/.local/bin:$HOME/.npm-global/bin:$HOME/.pixi/bin:$HOME/.cargo/bin:$PATH"
 export AWS_VAULT_BACKEND=file
 
+unalias codexcalibur 2>/dev/null || true
 codexcalibur() {
   local repo_root common_dir glass_common_dir
   if repo_root=$(git rev-parse --show-toplevel 2>/dev/null) &&
