@@ -26,7 +26,7 @@ This skill is a one-shot pipeline. Stay in the driver's seat across steps — do
    - **Judgment calls** (architectural disagreement, scope expansion, "consider doing X instead"): surface the most important 1–2 with `AskUserQuestion`. Ignore the rest — codex is a second opinion, not a checklist.
    - **Consensus or no issues**: continue.
 
-5. **Ship** — invoke `Skill(ship)`. That handles local CI, push, and PR creation. Don't merge.
+5. **Ship** — invoke `Skill(ship)`. Use local checks, push, PR creation, and greedy squash merge under the user instructions.
 
 6. **Final report** — three sections, terse:
    - **PR**: URL from `/ship`.
@@ -36,5 +36,5 @@ This skill is a one-shot pipeline. Stay in the driver's seat across steps — do
 ## Notes
 
 - Per global CLAUDE.md: don't push to main, don't close Relay issues, stay on the feature branch after merge.
-- If any step fails hard (e.g. `/new` aborts on dirty tree, `/ship` fails CI), stop and report. Don't paper over failures to keep the pipeline running.
+- If any step fails hard (e.g. `/new` aborts on dirty tree, `/ship` fails local checks), stop and report. Don't paper over failures to keep the pipeline running.
 - If the user invoked `/build` from a non-repo or a dirty tree, `/new` will catch it — don't pre-validate.

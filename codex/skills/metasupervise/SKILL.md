@@ -94,7 +94,7 @@ Use this prompt structure:
 Build a ready-for-review PR for <issue> from <plan reference>. Acceptance criteria: <criteria>. Use checkout <path> and branch <branch>. Own <area>. Coordinate changes to shared interfaces through <supervisor-name>. Build the smallest working MVP that fits the current app. Check the main user flow with live testing where available. Prioritize architecture, integration, and observed defects. Add edge-case handling only for an observed failure or explicit requirement. Preserve security and data boundaries. Any permitted new tests must check observable results through public interfaces. Obey any rule against adding tests. Commit and open the PR, but do not merge. Do not spawn agents. If told to hold, save your state and wait for explicit resume. Contact <supervisor-name> only when done, blocked, or acknowledging a hold: herdr agent prompt <supervisor-name> "<executor-name>: <PR link and checks, blocker, or hold acknowledgement>". Send no interim progress messages.
 ```
 
-Use normal hooks and relevant local checks. Select full CI only when repository instructions or the affected scope require it.
+Use normal hooks and relevant local checks. Leave full CI to the supervisor after merge.
 Do not broaden the issue with speculative safeguards, abstraction, or unrelated cleanup.
 
 ## Wait and Respond
@@ -133,15 +133,18 @@ The supervisor owns review and merge decisions.
 3. Check the main user flow and observable results. Fix missing requirements and failures found through routine use.
 4. Reply to reviewer questions on the PR. Obey repository rules for comment prefixes.
 5. If changes are needed, send specific corrections to the same executor. Keep its pane open and repeat review after completion.
-6. After approval, complete the repository's required checks for squash merge on a clean, committed PR head. Record the checked SHA and results.
+6. After approval, complete the required focused checks on a clean, committed PR head. Record the checked SHA and results.
 7. For Glass Bio, use the current repository's scope-based local checks and evidence-reuse rules. Keep normal hooks enabled.
 8. Require selected checks and required GitHub gates to pass. Record missing, skipped, pending, failed, and canceled results accurately.
    Never request, dispatch, or rerun remote CI, tests, or audits. Deployment follows its separate authorization rules.
 9. Check that the PR still targets the agreed branch and its head matches the reviewed SHA immediately before merging.
    Stop on an unexpected head change. After expected corrections, review the changes and run the affected checks.
    Reuse valid check evidence under repository rules, with the actual checked SHA and reuse reason.
-10. Merge with `gh pr merge <pr> --squash --match-head-commit <reviewed-sha>`. Check that the merge completed.
-11. Record the merge SHA and PR link. Close the resolved Relay issue under repository rules.
+10. Follow greedy squash merge from `ship`. Merge with `gh pr merge <pr> --squash --match-head-commit <reviewed-sha>`. Check that the merge completed.
+11. Record the merge SHA and PR link. Start an independent background CI subagent for that SHA.
+    Keep it separate from executor and watchdog panes. Continue the plan without a CI wait.
+    On success, stay silent. On failure, signal once and use a separate correction PR.
+    Close the resolved Relay issue under repository rules.
     Close the executor pane with `herdr pane close <pane-id>`.
 12. Assign the next unblocked issue to a fresh executor within the two-executor limit.
 
@@ -180,4 +183,4 @@ At completion, stop the watchdog's wait process and close all executor and watch
 On an explicit user stop, shut down the watchdog. On an explicit pause, suspend its interventions until the user resumes.
 
 Report the architecture and user-flow result, PR links, live checks, and remaining limitations concisely.
-Keep merge status, reviewed and checked SHAs, local CI results, and deployment evidence separate from the change summary.
+Keep merge status, reviewed and checked SHAs, background CI handoffs, and deployment evidence separate from the change summary.
