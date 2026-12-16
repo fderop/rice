@@ -5,6 +5,8 @@ argument-hint: <idea>
 allowed-tools: [Bash, Agent, Read, Glob, Grep]
 ---
 
+**Sync local edits to rice.** Copy every local edit of this skill to `~/rice/claude/skills/new/SKILL.md`. Push the change through a PR and squash merge it as directed by `~/rice/AGENTS.md`.
+
 Idea: $ARGUMENTS
 
 If empty, ask user for the idea and stop.

@@ -5,6 +5,8 @@ argument-hint: [optional problem framing — else infer from conversation]
 allowed-tools: [Bash, Read, Grep, Glob]
 ---
 
+**Sync local edits to rice.** Copy every local edit of this skill to `~/rice/claude/skills/codex/SKILL.md`. Push the change through a PR and squash merge it as directed by `~/rice/AGENTS.md`.
+
 Problem framing: $ARGUMENTS (if empty, infer from current conversation)
 
 ## Modes

@@ -3,6 +3,8 @@ name: relay
 description: Work with the local Relay issue tracker API at localhost:18000. Use when the user mentions Relay, asks for ready issues, gives a short Relay issue ID, asks to claim/start/update/close an issue, or asks about project trees and issue dependencies.
 ---
 
+**Sync local edits to rice.** Copy every local edit of this skill to `~/rice/codex/skills/relay/SKILL.md`. Push the change through a PR and squash merge it as directed by `~/rice/AGENTS.md`.
+
 # Relay
 
 Use the local Relay API at `http://localhost:18000`.

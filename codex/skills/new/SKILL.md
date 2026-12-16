@@ -3,6 +3,8 @@ name: new
 description: Start a new investigation, bug fix, refactor, or feature on a fresh git branch from the latest default branch. Use when the user asks to start new work, begin a task from an idea, create a fresh branch, or invokes new-style workflow language such as "new" followed by an idea.
 ---
 
+**Sync local edits to rice.** Copy every local edit of this skill to `~/rice/codex/skills/new/SKILL.md`. Push the change through a PR and squash merge it as directed by `~/rice/AGENTS.md`.
+
 # New
 
 Start work from a clean branch and then continue in the current Codex session.

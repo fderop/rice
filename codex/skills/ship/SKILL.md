@@ -3,6 +3,8 @@ name: ship
 description: Ship the current git branch by checking local status, running configured formatting and lint checks, committing intentional local changes when appropriate, pushing the branch, and opening or updating a ready-for-review GitHub pull request. Use when the user says ship, open a PR, create a PR, publish this branch, or push this work for review. Also use for greedy squash merge and CI supervision after merge.
 ---
 
+**Sync local edits to rice.** Copy every local edit of this skill to `~/rice/codex/skills/ship/SKILL.md`. Push the change through a PR and squash merge it as directed by `~/rice/AGENTS.md`.
+
 # Ship
 
 Ship the current branch as a ready-for-review PR. Never create a draft PR unless the user explicitly asks for a draft.
