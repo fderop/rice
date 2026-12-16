@@ -113,7 +113,7 @@ The supervisor owns review and merge decisions.
     Keep it separate from executor panes. Continue the plan without a CI wait.
     On success, stay silent. On failure, signal once and use a separate correction PR.
     Close the resolved Relay issue under repository rules.
-    Close the executor pane with `herdr pane close <pane-id>`.
+    Close the executor pane with `herdr pane close <pane-id>`. After a confirmed squash merge, follow the worktree cleanup steps in `ship`.
 12. Assign the next unblocked issue to a fresh executor within the two-executor limit.
 
 Do not bypass failed checks or close a pane while its executor still needs to correct the PR.

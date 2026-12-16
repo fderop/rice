@@ -77,8 +77,18 @@ For a supervised plan, only the supervisor merges.
 3. Run `gh pr merge <pr-url> --squash --match-head-commit <reviewed-sha>` without a full local CI wait.
 4. Check `gh pr view <pr-url> --json state,mergeCommit`. Only after GitHub reports MERGED, use `mergeCommit.oid` for CI.
 5. Start a background subagent that can continue after the parent returns. Give it the instructions below, repository, PR URL, base, merge SHA and notification channel.
-6. Record the handoff and follow repository rules for Relay and cleanup. Preserve the separate CI checkout.
+6. Record the handoff and follow repository rules for Relay. Clean up the PR worktrees as described below.
 7. Return the PR link immediately. Leave CI pending. Do not poll the agent. Let it report success directly to the user.
+
+### Worktree cleanup
+
+After GitHub confirms the squash merge, remove the temporary implementation, review and test worktrees created for this PR.
+The supervisor handles executor worktrees after closing their panes. Leave the separate CI worktree to its agent.
+
+- Verify that each HEAD matches the original merged PR head or is an ancestor of the target branch. A squash creates a new commit.
+- Run `git -C <path> status --short --ignored`. Keep active or reusable workspaces and any checkout with unmerged commits, local changes or user files, including ignored files.
+- From a surviving checkout, run `git worktree remove <path>` without force. Verify removal with `git worktree list`.
+- Report each skipped or failed removal with its path and reason.
 
 ### Background CI subagent
 
@@ -86,7 +96,7 @@ For a supervised plan, only the supervisor merges.
 - Run the full repository suite locally once per merge. For Glass Bio, run `just ci`.
 - Never dispatch or rerun remote CI. Leave GitHub workflows and schedules unchanged.
 - Wait in one process. Save the command, SHA, log and exit status outside Git.
-- After the run, remove only your disposable worktree after checking for user files and unsaved work.
+- After the run, apply the worktree cleanup steps to your disposable CI worktree only.
 - On success, tell the user once that local CI passed for the PR. Then exit.
 - On failure, signal the parent once with the PR, SHA, failed check, and log path. Include launch failures and interrupted runs.
 - For a fix, follow repository tracking rules and use a fresh branch from the latest base. Open a separate ready-for-review PR.
