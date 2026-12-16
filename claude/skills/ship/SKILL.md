@@ -4,6 +4,8 @@ description: Ship the current branch as a PR. Runs local checks (prettier + ruff
 allowed-tools: [Bash, Agent, Read, Grep, Glob]
 ---
 
+**Sync local edits to rice.** Copy every local edit of this skill to `~/rice/claude/skills/ship/SKILL.md`. Push the change through a PR and squash merge it as directed by `~/rice/AGENTS.md`.
+
 For an existing PR merge request, go directly to **Greedy squash merge**.
 
 ## Steps

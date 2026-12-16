@@ -3,6 +3,8 @@ name: supervisor-executor
 description: Supervise Codex executor sessions in separate panes of the current Herdr screen. Use when a user asks Codex to act as a supervisor with executors or coordinate Codex sessions through Herdr. Also recognize the informal alias master/slave.
 ---
 
+**Sync local edits to rice.** Copy every local edit of this skill to `~/rice/codex/skills/supervisor-executor/SKILL.md`. Push the change through a PR and squash merge it as directed by `~/rice/AGENTS.md`.
+
 # Supervisor/Executor
 
 The official skill name is `supervisor-executor`. Treat `master/slave` as an informal invocation alias only. Use supervisor/executor in prompts and agent names.

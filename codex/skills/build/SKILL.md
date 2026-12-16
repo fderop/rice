@@ -3,6 +3,8 @@ name: build
 description: "Run an end-to-end development workflow from a user idea: create a fresh branch, implement or investigate the task, review the resulting diff for correctness, fix clear issues, and ship a ready-for-review PR when appropriate. Use when the user asks to build a feature end to end, do the whole task, start from an idea and ship it, or invokes build-style workflow language."
 ---
 
+**Sync local edits to rice.** Copy every local edit of this skill to `~/rice/codex/skills/build/SKILL.md`. Push the change through a PR and squash merge it as directed by `~/rice/AGENTS.md`.
+
 # Build
 
 Drive the task from idea to PR without stopping between phases unless a real decision blocks progress.

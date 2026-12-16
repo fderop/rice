@@ -3,6 +3,8 @@ model: claude-haiku-4-5-20251001
 effort: low
 ---
 
+**Sync local edits to rice.** Copy every local edit of this skill to `~/rice/claude/skills/relay/SKILL.md`. Push the change through a PR and squash merge it as directed by `~/rice/AGENTS.md`.
+
 # Relay Issue Tracker
 
 Local issue tracker API at `http://localhost:18000`.

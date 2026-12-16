@@ -3,6 +3,8 @@ name: metasupervise
 description: Execute an agreed plan of small PRs through Herdr with up to two independent executors. Review and squash merge each PR, then review the complete module and test its live flows. Use after planning, when the user requests this supervised implementation and merge workflow.
 ---
 
+**Sync local edits to rice.** Copy every local edit of this skill to `~/rice/codex/skills/metasupervise/SKILL.md`. Push the change through a PR and squash merge it as directed by `~/rice/AGENTS.md`.
+
 # Metasupervise
 
 Use this skill as the metasupervisor after the plan is complete. The plan defines small issues or PRs and their dependencies.
