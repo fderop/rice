@@ -16,6 +16,40 @@ codexcalibur() {
 
 # `main`: switch this worktree to main and update all main_copy_n worktrees.
 main() {
+  local before output remote commits entry number title line
+  local -a prs match
+  before=$(git rev-parse refs/heads/main) || return 1
+  output=$(_rice_sync_main 2>&1) || {
+    print -ru2 -- "$output"
+    return 1
+  }
+
+  remote=$(git remote get-url origin) || return 1
+  remote=${remote##*github.com[/:]}
+  commits=$(git log --first-parent --format='%H %s' "$before..main") || return 1
+  for entry in "${(@f)commits}"; do
+    if [[ $entry =~ '^[0-9a-f]+ (.+) \(#([0-9]+)\)$' ]]; then
+      title=$match[1]
+      number=$match[2]
+    elif [[ $entry =~ '^([0-9a-f]+) Merge pull request #([0-9]+) from ' ]]; then
+      number=$match[2]
+      title=$(git show -s --format=%b "$match[1]") || return 1
+      title=${title%%$'\n'*}
+    else
+      continue
+    fi
+    # OSC 8 makes only the title clickable.
+    printf -v line '#%s - \e]8;;https://github.com/%s/pull/%s\a%s\e]8;;\a' \
+      "$number" "${remote%.git}" "$number" "${title//[[:cntrl:]]/}"
+    prs+=("$line")
+  done
+
+  local noun=PRs
+  (( ${#prs} == 1 )) && noun=PR
+  print -rl -- "${#prs} new $noun pulled" "${prs[@]}"
+}
+
+_rice_sync_main() {
   local other b occupied copy_path
   other=$(git worktree list --porcelain | awk '
     /^worktree /{p=substr($0,10)}
@@ -36,7 +70,6 @@ main() {
       else
         git -C "$other" switch -c "$b" || return 1
       fi
-      echo "main: parked '$other' on '$b' to free up main." >&2
       break
     done
   fi

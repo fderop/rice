@@ -103,3 +103,4 @@ The installer adds a source line to `.zshrc` and copies the settings to `~/.conf
 Run it again to update those settings. It preserves other `.zshrc` content, including local database settings.
 The `main()` helper frees `main` from another worktree, reuses a free `main_copy_n` branch, or creates the next available one.
 Then it updates `main` and fast-forwards all `main_copy_n` branches and worktrees.
+On success, it prints the number of new PRs and links each title to GitHub.
