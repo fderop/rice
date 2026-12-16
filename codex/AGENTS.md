@@ -1,4 +1,4 @@
-do not open draft PRs unless I explicitly ask for a draft PR. when I ask you to ship/open/create a PR, open it ready for review. When I ask you to merge a PR, use squash merge with gh. When I ask you to begin work on something, check if you're on a branch with unrelated work - usually, I want you to pull main and branch off main for the new work. Commit regularly to your new branch - I hate uncommitted work. Do not add unit tests unless a bug was reported and the work fixes that bug.
+do not open draft PRs unless I explicitly ask for a draft PR. when I ask you to ship/open/create a PR, open it ready for review. When I ask you to begin work on something, check if you're on a branch with unrelated work - usually, I want you to pull main and branch off main for the new work. Commit regularly to your new branch - I hate uncommitted work. Do not add unit tests unless a bug was reported and the work fixes that bug.
 
 ## Long-running jobs
 
@@ -33,18 +33,13 @@ Example (pseudocode): `start_job(); wait_until_finished(); notify_once(result)` 
 
 ## Glass Bio checks before shipping and merging
 
-- Apply these rules to `glass-bio/glass_bio` and all its worktrees.
-- Trigger remote GitHub CI only before a squash merge that the user explicitly authorized. Do not trigger remote CI for commits, pushes, PR creation, PR updates, or readiness reports.
-- Before an authorized squash merge, run `just pr-check --background` from a clean, committed branch with an open PR. This command runs the full branch checks, pushes, dispatches CI for the exact commit, and waits for completion.
-- Let the detached script poll CI without model calls. After completion, read its `result.json`. Load detailed logs only to investigate a failure.
-- Before the first push for a new PR, run both configured hook stages locally against the full branch diff from the latest target branch's merge base. Then push and open the PR. Do not run `just pr-check --background` at this stage.
-- Keep hooks enabled. Do not use `--no-verify`, `SKIP`, or a hook-path override to bypass failures without explicit user approval.
-- Before a squash merge, require `status: passed` in the final result and confirm that `checked_sha` matches the current PR head. Remote CI is not required to report a PR ready for review.
-- The command checks each expected job and its checkout evidence. Use `checked_sha` from the result; a manual run's metadata SHA can differ.
-- Missing checks, skipped expected jobs, pending runs, and failed runs do not count as passing CI. If CI cannot run, report the blocker and leave the PR unmerged.
-- Immediately before an authorized merge, check that the PR head SHA still matches the successful run. If the head changed, run CI again. Use `gh pr merge --squash --match-head-commit <checked-sha>`.
-- Include the CI run link and checked SHA in the merge completion response. Passing CI does not grant permission to merge.
-- Enforce this personal workflow without changing repository hooks, workflows, or GitHub rules unless the user requests those changes.
+- For `glass-bio/glass_bio` and its worktrees, use the repository's current check and merge instructions.
+- Keep normal commit and push hooks enabled. Do not manually repeat their checks for the same source.
+- Run extra focused checks only for affected behavior that the hooks do not cover.
+- Reuse passing results for unchanged inputs. Keep the actual checked SHA and results.
+- Never request, dispatch, or rerun GitHub Actions CI. Existing automatic workflows can still run.
+- Required GitHub gates still apply.
+- Do not change hooks or GitHub workflows unless the user requests those changes.
 
 ## MVP-first implementation
 
@@ -74,3 +69,15 @@ Example (pseudocode): `start_job(); wait_until_finished(); notify_once(result)` 
 - Omit checklists, CI evidence, rollout instructions, merge notes, and implementation detail from PR descriptions by default. Include extra detail only when requested or essential to explain the change.
 - Keep merge status out of the main completion summary. If merge information is needed, put it in a separate section.
 - During PR reviews, reply to reviewer questions on the PR itself. Before presenting the next PR, check for unanswered review comments.
+
+## Greedy squash merge
+
+- When I request a merge or you finish implementation, use greedy squash merge without another approval request.
+- Apply this to your completed private PRs and each approved PR in a plan. Respect explicit holds and draft requests.
+- For public repositories, require explicit permission to publish and merge. This also applies to fixes.
+- The supervisor owns the merge for delegated work. Executors stop at the assigned handoff.
+- Follow the `ship` skill. Keep normal hooks, focused checks, review, and required GitHub gates.
+- Use `gh pr merge <pr> --squash --match-head-commit <reviewed-sha>`. Do not wait for full local CI.
+- After each merge, start an independent background subagent for full local CI on the exact merge commit.
+- Return control immediately after handoff. Do not wait for CI. Keep the agent and its checkout alive through completion.
+- On success, tell the user once that local CI passed. Then exit. On failure, signal once and resolve it in a new PR.

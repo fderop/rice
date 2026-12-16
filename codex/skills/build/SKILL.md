@@ -24,7 +24,7 @@ Drive the task from idea to PR without stopping between phases unless a real dec
 4. Run relevant checks.
    - Use repo instructions and configured tooling.
    - Never manually dispatch or rerun GitHub CI. Run agent-requested CI locally. Leave automatic workflows and schedules enabled.
-   - Run full CI locally only after an explicit squash merge request, as described in the `ship` skill.
+   - Leave full local CI to the background subagent after merge.
    - Do not add tests by default unless local instructions or an actual surfaced bug justify them.
 5. Use the `ship` workflow to push and open or update a ready-for-review PR.
 
@@ -37,4 +37,4 @@ Report:
 - Checks run
 - Anything the user should manually verify
 
-Do not merge. Do not close Relay issues without explicit approval.
+Apply greedy squash merge under the user instructions. After the merge, follow the worktree cleanup steps in `ship`. Follow repository rules for Relay closure.

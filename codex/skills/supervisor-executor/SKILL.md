@@ -56,7 +56,7 @@ Do not add long procedures, repeated context, or progress-report requests. Start
 ## Review and Close
 
 1. After an executor reports completion, review its work and checks.
-   Require CI only before an authorized squash merge, as described in the `ship` skill.
+   After approval, the supervisor uses greedy squash merge from `ship`. Keep CI independent of the executor pane.
 2. If changes are needed, send feedback to the executor. Keep its pane open during review.
-3. After you approve the completed work, immediately close that executor's pane with `herdr pane close <pane-id>`.
+3. After you approve the completed work, immediately close that executor's pane with `herdr pane close <pane-id>`. After a confirmed squash merge, follow the worktree cleanup steps in `ship`.
 4. Finish only after you approve every executor's work and close its pane.
