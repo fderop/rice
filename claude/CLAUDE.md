@@ -18,4 +18,4 @@ don't ask me questions about the repo. figure those things out yourself.
 - Use `gh pr merge <pr> --squash --match-head-commit <reviewed-sha>`. Do not wait for full local CI.
 - After each merge, start an independent background subagent for full local CI on the exact merge commit.
 - Return control immediately after handoff. Do not wait for CI. Keep the agent and its checkout alive through completion.
-- On success, exit silently. Suppress routine completion notices. On failure, signal once and resolve it in a new PR.
+- On success, tell the user once that local CI passed. Then exit. On failure, signal once and resolve it in a new PR.

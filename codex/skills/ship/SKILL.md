@@ -76,9 +76,9 @@ For a supervised plan, only the supervisor merges.
 2. Check the base branch and reviewed head SHA. If the head changed, review the new head.
 3. Run `gh pr merge <pr-url> --squash --match-head-commit <reviewed-sha>` without a full local CI wait.
 4. Check `gh pr view <pr-url> --json state,mergeCommit`. Only after GitHub reports MERGED, use `mergeCommit.oid` for CI.
-5. Start a background subagent that can continue after the parent returns. Give it the instructions below, repository, PR URL, base, merge SHA and failure notification channel.
+5. Start a background subagent that can continue after the parent returns. Give it the instructions below, repository, PR URL, base, merge SHA and notification channel.
 6. Record the handoff and follow repository rules for Relay and cleanup. Preserve the separate CI checkout.
-7. Return the PR link immediately. Leave CI pending. Do not poll the agent or relay success notices.
+7. Return the PR link immediately. Leave CI pending. Do not poll the agent. Let it report success directly to the user.
 
 ### Background CI subagent
 
@@ -87,7 +87,7 @@ For a supervised plan, only the supervisor merges.
 - Never dispatch or rerun remote CI. Leave GitHub workflows and schedules unchanged.
 - Wait in one process. Save the command, SHA, log and exit status outside Git.
 - After the run, remove only your disposable worktree after checking for user files and unsaved work.
-- On success, exit silently. Send no updates or success message.
+- On success, tell the user once that local CI passed for the PR. Then exit.
 - On failure, signal the parent once with the PR, SHA, failed check, and log path. Include launch failures and interrupted runs.
 - For a fix, follow repository tracking rules and use a fresh branch from the latest base. Open a separate ready-for-review PR.
 - Link the original PR and failure. Keep the original merge intact. Respect public publication limits.
