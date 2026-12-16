@@ -60,32 +60,48 @@ if [[ "$OS" == "macos" ]]; then
     else
         echo "Homebrew unavailable — install git, python3, node, and jq manually."
     fi
-# Check if user has sudo access (prompts once, caches creds)
-elif echo "Checking for sudo access..." && sudo -v 2>/dev/null; then
-    echo "Sudo access detected. Installing dependencies..."
-    set +e  # Temporarily disable exit on error
-    if [[ "$OS" == "ubuntu" ]] || [[ "$OS" == "debian" ]]; then
-        sudo apt-get update && sudo apt-get install -y git curl zsh python3 python3-venv nodejs npm jq
-        if [ $? -ne 0 ]; then
-            echo "Package installation failed. Skipping..."
-        fi
-    elif [[ "$OS" == "fedora" ]] || [[ "$OS" == "rhel" ]] || [[ "$OS" == "centos" ]]; then
-        sudo dnf install -y git curl zsh python3 nodejs npm jq
-        if [ $? -ne 0 ]; then
-            echo "Package installation failed. Skipping..."
-        fi
-    elif [[ "$OS" == "arch" ]] || [[ "$OS" == "manjaro" ]]; then
-        sudo pacman -S --noconfirm git curl zsh python nodejs npm jq
-        if [ $? -ne 0 ]; then
-            echo "Package installation failed. Skipping..."
-        fi
-    else
-        echo "Unsupported OS. Please install git, curl, zsh, python3, nodejs/npm, and jq manually if needed."
-    fi
-    set -e  # Re-enable exit on error
 else
-    echo "No sudo access detected. Skipping package installation."
-    echo "Please ensure git, curl, zsh, python3, nodejs/npm, and jq are installed."
+    MISSING_PACKAGES=()
+    for dependency in git curl zsh python3 node npm jq; do
+        if ! command -v "$dependency" >/dev/null 2>&1; then
+            case "$dependency:$OS" in
+                python3:arch|python3:manjaro) MISSING_PACKAGES+=(python) ;;
+                node:*) MISSING_PACKAGES+=(nodejs) ;;
+                *) MISSING_PACKAGES+=("$dependency") ;;
+            esac
+        fi
+    done
+    if [[ "$OS" == "ubuntu" || "$OS" == "debian" ]] && \
+       ! python3 -c 'import venv, ensurepip' >/dev/null 2>&1; then
+        MISSING_PACKAGES+=(python3-venv)
+    fi
+
+    if [ ${#MISSING_PACKAGES[@]} -eq 0 ]; then
+        echo "Dependencies already installed. Skipping package installation."
+    elif [[ "$OS" != "ubuntu" && "$OS" != "debian" && \
+            "$OS" != "fedora" && "$OS" != "rhel" && "$OS" != "centos" && \
+            "$OS" != "arch" && "$OS" != "manjaro" ]]; then
+        echo "Unsupported OS. Install missing dependencies manually: ${MISSING_PACKAGES[*]}"
+    else
+        echo "Missing packages: ${MISSING_PACKAGES[*]}"
+        echo "Installing system packages requires sudo access."
+        if sudo -v 2>/dev/null; then
+            set +e  # Temporarily disable exit on error
+            if [[ "$OS" == "ubuntu" || "$OS" == "debian" ]]; then
+                sudo apt-get update && sudo apt-get install -y "${MISSING_PACKAGES[@]}"
+            elif [[ "$OS" == "fedora" || "$OS" == "rhel" || "$OS" == "centos" ]]; then
+                sudo dnf install -y "${MISSING_PACKAGES[@]}"
+            else
+                sudo pacman -S --noconfirm "${MISSING_PACKAGES[@]}"
+            fi
+            if [ $? -ne 0 ]; then
+                echo "Package installation failed. Skipping..."
+            fi
+            set -e  # Re-enable exit on error
+        else
+            echo "No sudo access detected. Install missing packages manually: ${MISSING_PACKAGES[*]}"
+        fi
+    fi
 fi
 
 # Install Oh My Zsh
@@ -190,8 +206,8 @@ if [[ "$OS" == "macos" ]] && command -v brew >/dev/null 2>&1; then
     fi
 fi
 
-# Install Claude Code and Codex CLIs via npm (user-global, no sudo)
-echo "Installing Claude Code and Codex CLIs..."
+# Install or update Claude Code and Codex CLIs via npm (user-global, no sudo)
+echo "Checking Claude Code and Codex CLIs..."
 if command -v npm >/dev/null 2>&1; then
     NPM_PREFIX="$HOME/.npm-global"
     mkdir -p "$NPM_PREFIX"
@@ -205,17 +221,21 @@ if command -v npm >/dev/null 2>&1; then
     fi
 
     set +e
-    npm install -g @anthropic-ai/claude-code
-    if [ $? -ne 0 ]; then
-        echo "Claude Code install failed. Continuing..."
-    fi
-    npm install -g @openai/codex
-    if [ $? -ne 0 ]; then
-        echo "Codex install failed. Continuing..."
-    fi
+    for package in @anthropic-ai/claude-code @openai/codex; do
+        if npm list -g --depth=0 "$package" >/dev/null 2>&1; then
+            echo "Updating $package..."
+            npm update -g "$package"
+        else
+            echo "Installing $package..."
+            npm install -g "$package"
+        fi
+        if [ $? -ne 0 ]; then
+            echo "$package install or update failed. Continuing..."
+        fi
+    done
     set -e
 else
-    echo "npm not found — skipping Claude Code and Codex CLI install."
+    echo "npm not found — skipping Claude Code and Codex CLI install or update."
 fi
 
 # Install repo helper scripts onto PATH
